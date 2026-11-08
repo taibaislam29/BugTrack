@@ -4,8 +4,8 @@ public class Main {
     public static void main(String[]args){
 
         System.out.println(" WELCOME TO BUGTRACKER");
-         System.out.println(" ISSUE LOGIN BUTTON IS NOT WORKING." );
-          System.out.println(" STATUS:OPEN");
+         
+          
           System.out.println(" ");
           ArrayList<String> bugs = new ArrayList<>();
 
@@ -18,6 +18,8 @@ public class Main {
           System.out.println("2. View all Bugs");
           System.out.println("3. Update Bug Status");
           System.out.println("4. Exit");
+                    System.out.println("5. search Bug by ID");
+
 
           
           System.out.print("Enter your choice: ");
@@ -129,7 +131,7 @@ public class Main {
                 System.out.println(bugs.get(bugID - 1));
               }
               else{
-                System.out.println("Bud Not Found. Invalid Bug ID.");
+                System.out.println("Bug Not Found. Invalid Bug ID.");
               }
             }
           }
