@@ -50,36 +50,37 @@ input.nextLine();
 
             System.out.print("Describe the bug: ");
             String description = input.nextLine();
-            System.out.println("Select Bug Priority: ");
-            System.out.println("1. LOW");
-            System.out.println("2. MEDIUM");
-            System.out.println("3. HIGH");
-            System.out.print("Enter priority: ");
+           String priority;
 
-            if (!input.hasNextInt()) {
-    System.out.println("Invalid input! Please enter 1, 2, or 3.");
+while (true) {
+    System.out.println("Select Bug Priority:");
+    System.out.println("1. LOW");
+    System.out.println("2. MEDIUM");
+    System.out.println("3. HIGH");
+    System.out.print("Enter priority: ");
+
+    if (!input.hasNextInt()) {
+        System.out.println("Invalid input! Enter 1, 2, or 3.");
+        input.nextLine();
+        continue;
+    }
+
+    int priorityChoice = input.nextInt();
     input.nextLine();
-    continue;
+
+    if (priorityChoice == 1) {
+        priority = "LOW";
+        break;
+    } else if (priorityChoice == 2) {
+        priority = "MEDIUM";
+        break;
+    } else if (priorityChoice == 3) {
+        priority = "HIGH";
+        break;
+    } else {
+        System.out.println("Invalid priority! Please try again.");
+    }
 }
-
-int priorityChoice = input.nextInt();
-input.nextLine();
-            String priority;
-
-            if(priorityChoice == 1){
-              priority = "LOW";
-            }
-            else if(priorityChoice == 2){
-              priority = "MEDIUM";
-            }
-            else if(priorityChoice == 3){
-              priority = "HIGH";
-            }
-            else{
-              priority = "MEDIUM";
-              System.out.println("Invalid priority. Defaulting to MEDIUM.");
-            }
-
 
             String bug = "Title: " + title + "\nDescription: " + description + "\nPriority: " + priority + "\nStatus: OPEN";
             bugs.add(bug); 
