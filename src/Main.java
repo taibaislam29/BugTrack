@@ -1,5 +1,8 @@
 import java.util.Scanner;
 import java.util.ArrayList;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 public class Main {
     public static void main(String[]args){
 
@@ -8,6 +11,15 @@ public class Main {
           
           System.out.println(" ");
           ArrayList<String> bugs = new ArrayList<>();
+          File bugFile = new File("bugs.txt");
+
+try (Scanner fileReader = new Scanner(bugFile)) {
+    while (fileReader.hasNextLine()) {
+        bugs.add(fileReader.nextLine());
+    }
+} catch (java.io.FileNotFoundException e) {
+    System.out.println("No previous bugs found. Starting fresh.");
+}
 
           System.out.println("==============================");
           System.out.println("        BUG REPORT MENU");
@@ -23,8 +35,14 @@ public class Main {
 
           
           System.out.print("Enter your choice: ");
-          int choice = input.nextInt();
-          input.nextLine();
+         if (!input.hasNextInt()) {
+    System.out.println("Invalid input! Please enter a number from 1 to 5.");
+    input.nextLine();
+    continue;
+}
+
+int choice = input.nextInt();
+input.nextLine();
 
           if(choice == 1){
             System.out.print("Enter Bug title: ");
@@ -38,8 +56,14 @@ public class Main {
             System.out.println("3. HIGH");
             System.out.print("Enter priority: ");
 
-            int priorityChoice = input.nextInt();
-            input.nextLine();
+            if (!input.hasNextInt()) {
+    System.out.println("Invalid input! Please enter 1, 2, or 3.");
+    input.nextLine();
+    continue;
+}
+
+int priorityChoice = input.nextInt();
+input.nextLine();
             String priority;
 
             if(priorityChoice == 1){
@@ -59,6 +83,11 @@ public class Main {
 
             String bug = "Title: " + title + "\nDescription: " + description + "\nPriority: " + priority + "\nStatus: OPEN";
             bugs.add(bug); 
+            try (FileWriter writer = new FileWriter(bugFile, true)) {
+    writer.write(bug.replace("\n", " | ") + System.lineSeparator());
+} catch (IOException e) {
+    System.out.println("Error saving bug: " + e.getMessage());
+}
 
             System.out.println("\nBug Reported Successfully!");
             System.out.println("Bug Title: " + title);
@@ -84,23 +113,37 @@ public class Main {
             }
             else{
               System.out.println("Enter BUG ID: ");
-              int bugID = input.nextInt();
-              input.nextLine();
+              if (!input.hasNextInt()) {
+    System.out.println("Invalid Bug ID! Please enter a number.");
+    input.nextLine();
+    continue;
+}
+int bugID = input.nextInt();
+input.nextLine();
 
               if(bugID >= 1 && bugID <= bugs.size()){
                 System.out.println("1. OPEN");
                 System.out.println("2.FIXED");
                 System.out.print("Choose new Status: ");
+                if (!input.hasNextInt()) {
+    System.out.println("Invalid status! Please enter 1 or 2.");
+    input.nextLine();
+    continue;
+}
 
                 int statusChoice = input.nextInt();
                 input.nextLine();
 
                 if(statusChoice == 1){
                   bugs.set(bugID - 1, bugs.get(bugID - 1).replace("Status: FIXED", "Status: OPEN"));
+                  
+                  saveBugs(bugs, bugFile);
                   System.out.println("Bug status changed to OPEN.");
+
                 } 
                 else if(statusChoice == 2){
                   bugs.set(bugID - 1, bugs.get(bugID - 1).replace("Status: OPEN", "Status: FIXED"));
+                 saveBugs(bugs, bugFile);
                   System.out.println("Bug status changed to FIXED.");
                 }
                 else{
@@ -123,6 +166,11 @@ public class Main {
             }
             else{
               System.out.print("Enter Bug ID to search: ");
+              if (!input.hasNextInt()) {
+    System.out.println("Invalid Bug ID! Please enter a number.");
+    input.nextLine();
+    continue;
+}
               int bugID = input.nextInt();
               input.nextLine();
               if(bugID >= 1 && bugID <= bugs.size()){
@@ -143,6 +191,15 @@ public class Main {
     }
     input.close();
     }
-  }
+    public static void saveBugs(ArrayList<String> bugs, File bugFile) {
+    try (FileWriter writer = new FileWriter(bugFile, false)) {
+        for (String bug : bugs) {
+           writer.write(bug.replace("\n", " | ") + System.lineSeparator());
+        }
+    } catch (IOException e) {
+        System.out.println("Error saving bugs: " + e.getMessage());
+    }
+    }
+}
 
 
