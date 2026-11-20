@@ -5,6 +5,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JOptionPane;
+import java.io.FileWriter;
+import java.io.IOException;
+
 
 public class SwingTest {
     public static void main(String[] args) {
