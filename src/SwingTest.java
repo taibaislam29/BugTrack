@@ -4,6 +4,7 @@ import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JOptionPane;
 
 public class SwingTest {
     public static void main(String[] args) {
@@ -11,27 +12,45 @@ public class SwingTest {
             JFrame window = new JFrame("BugTrack");
 
             JLabel label = new JLabel(
-                "Welcome to BugTrack!",
-                JLabel.CENTER
-            );
+                    "Welcome to BugTrack!",
+                    JLabel.CENTER);
 
             JButton startButton = new JButton("Start BugTrack");
             startButton.addActionListener(e -> {
-    JFrame dashboard = new JFrame("BugTrack Dashboard");
+                JFrame dashboard = new JFrame("BugTrack Dashboard");
 
-    JLabel dashboardLabel = new JLabel(
-        "Welcome to BugTrack Dashboard!",
-        JLabel.CENTER
-    );
+                JLabel dashboardLabel = new JLabel(
+                        "Welcome to BugTrack Dashboard!",
+                        JLabel.CENTER);
 
-    dashboard.add(dashboardLabel);
-    dashboard.setSize(600, 400);
-    dashboard.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    dashboard.setLocationRelativeTo(null);
-    dashboard.setVisible(true);
+                JPanel dashboardPanel = new JPanel();
+                dashboardPanel.setLayout(new java.awt.GridLayout(2, 1, 10, 10));
 
-    window.dispose();
-});
+                JButton reportButton = new JButton("Report a Bug");
+
+                reportButton.addActionListener(event -> {
+                    String title = JOptionPane.showInputDialog(
+                            dashboard,
+                            "Enter Bug Title:");
+
+                    if (title != null && !title.trim().isEmpty()) {
+                        JOptionPane.showMessageDialog(
+                                dashboard,
+                                "You entered: " + title);
+                    }
+                });
+
+                dashboardPanel.add(dashboardLabel);
+                dashboardPanel.add(reportButton);
+
+                dashboard.add(dashboardPanel);
+                dashboard.setSize(600, 400);
+                dashboard.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                dashboard.setLocationRelativeTo(null);
+                dashboard.setVisible(true);
+
+                window.dispose();
+            });
 
             JPanel panel = new JPanel();
             panel.setLayout(new java.awt.GridLayout(2, 1, 10, 10));
