@@ -1,8 +1,8 @@
 import java.util.Scanner;
 import java.util.ArrayList;
+import java.io.IOException;
 import java.io.File;
 import java.io.FileWriter;
-import java.io.IOException;
 public class Main {
    static ArrayList<String> bugs = new ArrayList<>();
    static File bugFile = new File("bugs.txt");
