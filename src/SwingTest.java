@@ -5,6 +5,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JOptionPane;
+import javax.swing.JTextField;
+import javax.swing.JTextArea;
+import javax.swing.JComboBox;
 
 public class SwingTest {
     public static void main(String[] args) {
@@ -29,20 +32,56 @@ public class SwingTest {
                 JButton reportButton = new JButton("Report a Bug");
 
                 reportButton.addActionListener(event -> {
-                    String title = JOptionPane.showInputDialog(
-                            dashboard,
-                            "Enter Bug Title:");
 
-                    if (title != null && !title.trim().isEmpty()) {
-                        JOptionPane.showMessageDialog(
-                                dashboard,
-                                "You entered: " + title);
+                    JTextField titleField = new JTextField(20);
+                    JTextArea descriptionField = new JTextArea(3, 20);
+
+                    JComboBox<String> priorityBox = new JComboBox<>(
+                            new String[] { "LOW", "MEDIUM", "HIGH" });
+
+                    JPanel form = new JPanel(
+                            new java.awt.GridLayout(3, 2, 10, 10));
+
+                    form.add(new JLabel("Bug Title:"));
+                    form.add(titleField);
+
+                    form.add(new JLabel("Description:"));
+                    form.add(descriptionField);
+
+                    form.add(new JLabel("Priority:"));
+                    form.add(priorityBox);
+
+                    int result = JOptionPane.showConfirmDialog(
+                            dashboard,
+                            form,
+                            "Report a New Bug",
+                            JOptionPane.OK_CANCEL_OPTION,
+                            JOptionPane.PLAIN_MESSAGE);
+
+                    if (result == JOptionPane.OK_OPTION) {
+
+                        String title = titleField.getText().trim();
+                        String description = descriptionField.getText().trim();
+                        String priority = (String) priorityBox.getSelectedItem();
+
+                        if (title.isEmpty() || description.isEmpty()) {
+                            JOptionPane.showMessageDialog(
+                                    dashboard,
+                                    "Please fill in all fields!");
+                        } else {
+                            JOptionPane.showMessageDialog(
+                                    dashboard,
+                                    "Bug Report Preview!\n\n" +
+                                            "Title: " + title +
+                                            "\nDescription: " + description +
+                                            "\nPriority: " + priority +
+                                            "\nStatus: OPEN");
+                        }
                     }
                 });
 
                 dashboardPanel.add(dashboardLabel);
                 dashboardPanel.add(reportButton);
-
                 dashboard.add(dashboardPanel);
                 dashboard.setSize(600, 400);
                 dashboard.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
