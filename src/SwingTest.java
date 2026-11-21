@@ -41,6 +41,35 @@ public class SwingTest {
                                 dashboard,
                                 "You entered: " + title);
                     }
+                    else{
+                        String safeTitle = title.replaceAll("[\\r\\n|]", " ");
+                        String safeDescription = description.replaceAll("[\\r\\n|]", " ");
+                        String filePath = new java.io.File("src").isDirectory() ? "src/bugs.txt" : "bugs.txt";
+
+                        try(FileWriter writer = new FileWriter(filePath, true)){
+                            writer.write("Title: " + safeTitle +
+                                        " | Description: " + safeDescription +
+                                        " | Priority: " + priority +
+                                        " | Status: OPEN" +
+                                        System.lineSeparator()     
+                            );
+                            JOptionPane.showMessageDialog(
+                                dashboard,
+                                "Bug saved successfully!\n\n" + 
+                                "Title: " + title +
+                                "\nPriority: " + priority + 
+                                "\nStatus: OPEN"
+                            );
+                        }
+                        catch (IOException ex){
+                            JOptionPane.showMessageDialog(
+                                dashboard,
+                                "Error saving bug: " + ex.getMessage(),
+                            "Save Error",
+                        JOptionPane.ERROR_MESSAGE
+                            );
+                        }
+                    }
                 });
 
                 dashboardPanel.add(dashboardLabel);
