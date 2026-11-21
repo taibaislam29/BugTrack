@@ -35,6 +35,12 @@ public class SwingTest {
                     String title = JOptionPane.showInputDialog(
                             dashboard,
                             "Enter Bug Title:");
+                    String description = JOptionPane.showInputDialog(
+                            dashboard,
+                            "Enter Bug Description: ");
+                    String priority = JOptionPane.showInputDialog(
+                            dashboard,
+                            "Enter Bug Priority(High / Medium / Low) :");       
 
                     if (title != null && !title.trim().isEmpty()) {
                         JOptionPane.showMessageDialog(
