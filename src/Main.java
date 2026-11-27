@@ -1,8 +1,8 @@
 import java.util.Scanner;
 import java.util.ArrayList;
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.io.FileWriter;
+import java.io.File;
 public class Main {
    static ArrayList<String> bugs = new ArrayList<>();
    static File bugFile = new File("bugs.txt");
@@ -53,10 +53,10 @@ public class Main {
       if(bugID >= 1 && bugID <= bugs.size()) {
          String bug = bugs.get(bugID - 1);
 
-         if(bugs.contains("Status: OPEN")){
-            bug = bug.replace("Status: OPEN", "Status; " + newStatus);
+         if(bug.contains("Status: OPEN")){
+            bug = bug.replace("Status: OPEN", "Status: " + newStatus);
          }
-         else if(bugs.contains("Status: FIXED")){
+         else if(bug.contains("Status: FIXED")){
             bug = bug.replace("Status: FIXED", "Status: " + newStatus);
          }
          bugs.set(bugID - 1, bug);

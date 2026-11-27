@@ -8,6 +8,8 @@ import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import javax.swing.JTextArea;
 import javax.swing.JComboBox;
+import java.io.FileWriter;
+import java.io.IOException;
 
 public class SwingTest {
     public static void main(String[] args) {
@@ -65,10 +67,13 @@ public class SwingTest {
                         String priority = (String) priorityBox.getSelectedItem();
 
                         if (title.isEmpty() || description.isEmpty()) {
+
                             JOptionPane.showMessageDialog(
                                     dashboard,
                                     "Please fill in all fields!");
+
                         } else {
+
                             JOptionPane.showMessageDialog(
                                     dashboard,
                                     "Bug Report Preview!\n\n" +
@@ -76,8 +81,41 @@ public class SwingTest {
                                             "\nDescription: " + description +
                                             "\nPriority: " + priority +
                                             "\nStatus: OPEN");
+
+                            String safeTitle = title.replaceAll("[\\r\\n|]", " ");
+                            String safeDescription = description.replaceAll("[\\r\\n|]", " ");
+
+                            String filePath = new java.io.File("src").isDirectory()
+                                    ? "src/bugs.txt"
+                                    : "bugs.txt";
+
+                            try (FileWriter writer = new FileWriter(filePath, true)) {
+
+                                writer.write(
+                                        "Title: " + safeTitle +
+                                                " | Description: " + safeDescription +
+                                                " | Priority: " + priority +
+                                                " | Status: OPEN" +
+                                                System.lineSeparator());
+
+                                JOptionPane.showMessageDialog(
+                                        dashboard,
+                                        "Bug saved successfully!\n\n" +
+                                                "Title: " + title +
+                                                "\nPriority: " + priority +
+                                                "\nStatus: OPEN");
+
+                            } catch (IOException ex) {
+
+                                JOptionPane.showMessageDialog(
+                                        dashboard,
+                                        "Error saving bug: " + ex.getMessage(),
+                                        "Save Error",
+                                        JOptionPane.ERROR_MESSAGE);
+                            }
                         }
                     }
+
                 });
 
                 dashboardPanel.add(dashboardLabel);
