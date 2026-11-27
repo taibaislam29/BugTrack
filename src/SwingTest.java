@@ -32,7 +32,7 @@ public class SwingTest {
                         JLabel.CENTER);
 
                 JPanel dashboardPanel = new JPanel();
-                dashboardPanel.setLayout(new java.awt.GridLayout(5, 1, 10, 10));
+                dashboardPanel.setLayout(new java.awt.GridLayout(6, 1, 10, 10));
 
                 JButton reportButton = new JButton("Report a Bug");
 
@@ -347,14 +347,165 @@ public class SwingTest {
                             "Search Results",
                             JOptionPane.PLAIN_MESSAGE);
                 });
+                JButton filterButton = new JButton("Filter Bugs");
+
+                filterButton.addActionListener(event -> {
+
+                    String[] filterTypes = { "Priority", "Status" };
+
+                    String filterType = (String) JOptionPane.showInputDialog(
+                            dashboard,
+                            "What would you like to filter?",
+                            "Filter Bugs",
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,
+                            filterTypes,
+                            filterTypes[0]);
+
+                    if (filterType == null)
+                        return;
+
+                    String[] choices;
+
+                    if (filterType.equals("Priority")) {
+                        choices = new String[] { "LOW", "MEDIUM", "HIGH" };
+                    } else {
+                        choices = new String[] { "OPEN", "IN_PROGRESS", "FIXED" };
+                    }
+
+                    String selected = (String) JOptionPane.showInputDialog(
+                            dashboard,
+                            "Choose " + filterType + ":",
+                            "Filter Bugs",
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,
+                            choices,
+                            choices[0]);
+
+                    if (selected == null)
+                        return;
+
+                    String[] columns = {
+                            "Title", "Description", "Priority", "Status"
+                    };
+
+                    DefaultTableModel model = new DefaultTableModel(columns, 0);
+
+                    String filePath = new java.io.File("src").isDirectory()
+                            ? "src/bugs.txt"
+                            : "bugs.txt";
+
+                    try (java.util.Scanner scanner = new java.util.Scanner(new java.io.File(filePath))) {
+
+                        while (scanner.hasNextLine()) {
+
+                            String line = scanner.nextLine();
+                            String[] parts = line.split(" \\| ", -1);
+
+                            if (parts.length != 4)
+                                continue;
+
+                            String title = parts[0].replaceFirst("^Title: ", "");
+                            String description = parts[1].replaceFirst("^Description: ", "");
+                            String priority = parts[2].replaceFirst("^Priority: ", "");
+                            String status = parts[3].replaceFirst("^Status: ", "");
+
+                            boolean matches;
+
+                            if (filterType.equals("Priority")) {
+                                matches = priority.equalsIgnoreCase(selected);
+                            } else {
+                                matches = status.equalsIgnoreCase(selected);
+                            }
+
+                            if (matches) {
+                                model.addRow(new Object[] {
+                                        title, description, priority, status
+                                });
+                            }
+                        }
+
+                    } catch (java.io.FileNotFoundException ex) {
+                        JOptionPane.showMessageDialog(
+                                dashboard, "No saved bugs found!");
+                        return;
+                    }
+
+                    if (model.getRowCount() == 0) {
+                        JOptionPane.showMessageDialog(
+                                dashboard, "No bugs match this filter.");
+                        return;
+                    }
+
+                    JTable table = new JTable(model);
+                    table.setRowHeight(28);
+                    table.setFillsViewportHeight(true);
+
+                    JScrollPane scrollPane = new JScrollPane(table);
+                    scrollPane.setPreferredSize(
+                            new java.awt.Dimension(750, 300));
+
+                    JOptionPane.showMessageDialog(
+                            dashboard,
+                            scrollPane,
+                            "Filtered Bugs: " + selected,
+                            JOptionPane.PLAIN_MESSAGE);
+                });
                 dashboardPanel.add(dashboardLabel);
                 dashboardPanel.add(searchButton);
                 dashboardPanel.add(reportButton);
                 dashboardPanel.add(viewButton);
                 dashboardPanel.add(updateButton);
                 dashboardPanel.add(searchButton);
+                dashboardPanel.add(filterButton);
+                dashboardPanel.setBackground(new java.awt.Color(245, 240, 232));
+
+                dashboardPanel.setBorder(
+                        javax.swing.BorderFactory.createEmptyBorder(20, 25, 20, 25));
+
+                // Dashboard heading
+                dashboardLabel.setText("Welcome to BugTrack!");
+                dashboardLabel.setFont(
+                        new java.awt.Font("Georgia", java.awt.Font.BOLD, 24));
+                dashboardLabel.setForeground(
+                        new java.awt.Color(70, 89, 74));
+
+                // Dashboard buttons
+                JButton[] dashboardButtons = {
+                        reportButton,
+                        viewButton,
+                        updateButton,
+                        searchButton,
+                        filterButton
+                };
+
+                for (int i = 0; i < dashboardButtons.length; i++) {
+
+                    JButton button = dashboardButtons[i];
+
+                    button.setFont(
+                            new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 16));
+
+                    if (i % 2 == 0) {
+                        button.setBackground(
+                                new java.awt.Color(220, 229, 216));
+                    } else {
+                        button.setBackground(
+                                new java.awt.Color(168, 184, 160));
+                    }
+
+                    button.setForeground(
+                            new java.awt.Color(51, 75, 58));
+
+                    button.setFocusPainted(false);
+                    button.setOpaque(true);
+
+                    button.setBorder(
+                            javax.swing.BorderFactory.createLineBorder(
+                                    new java.awt.Color(140, 160, 135), 1));
+                }
                 dashboard.add(dashboardPanel);
-                dashboard.setSize(600, 400);
+                dashboard.setSize(650, 550);
                 dashboard.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
                 dashboard.setLocationRelativeTo(null);
                 dashboard.setVisible(true);
@@ -365,6 +516,26 @@ public class SwingTest {
             JPanel panel = new JPanel();
             panel.setLayout(new java.awt.GridLayout(2, 1, 10, 10));
 
+            panel.setBackground(new java.awt.Color(247, 241, 233));
+
+            panel.setBorder(
+                    javax.swing.BorderFactory.createEmptyBorder(30, 35, 30, 35));
+
+            label.setFont(
+                    new java.awt.Font("Georgia", java.awt.Font.BOLD, 26));
+            label.setForeground(new java.awt.Color(70, 89, 74));
+
+            startButton.setFont(
+                    new java.awt.Font("Segoe UI Semibold", java.awt.Font.PLAIN, 18));
+
+            startButton.setBackground(new java.awt.Color(183, 125, 105));
+            startButton.setForeground(java.awt.Color.WHITE);
+            startButton.setFocusPainted(false);
+            startButton.setOpaque(true);
+
+            startButton.setBorder(
+                    javax.swing.BorderFactory.createLineBorder(
+                            new java.awt.Color(155, 100, 83), 1));
             panel.add(label);
             panel.add(startButton);
 
