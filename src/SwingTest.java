@@ -32,7 +32,7 @@ public class SwingTest {
                         JLabel.CENTER);
 
                 JPanel dashboardPanel = new JPanel();
-                dashboardPanel.setLayout(new java.awt.GridLayout(3, 1, 10, 10));
+                dashboardPanel.setLayout(new java.awt.GridLayout(5, 1, 10, 10));
 
                 JButton reportButton = new JButton("Report a Bug");
 
@@ -177,9 +177,182 @@ public class SwingTest {
                             "All Reported Bugs",
                             JOptionPane.PLAIN_MESSAGE);
                 });
+                JButton updateButton = new JButton("Update Bug Status");
+
+                updateButton.addActionListener(event -> {
+
+                    String filePath = new java.io.File("src").isDirectory()
+                            ? "src/bugs.txt"
+                            : "bugs.txt";
+
+                    try {
+                        java.nio.file.Path path = java.nio.file.Paths.get(filePath);
+
+                        if (!java.nio.file.Files.exists(path)) {
+                            JOptionPane.showMessageDialog(dashboard, "No bugs found!");
+                            return;
+                        }
+
+                        java.util.List<String> bugs = java.nio.file.Files.readAllLines(path);
+
+                        if (bugs.isEmpty()) {
+                            JOptionPane.showMessageDialog(dashboard, "No bugs found!");
+                            return;
+                        }
+
+                        StringBuilder bugList = new StringBuilder();
+
+                        for (int i = 0; i < bugs.size(); i++) {
+                            bugList.append(i + 1)
+                                    .append(". ")
+                                    .append(bugs.get(i))
+                                    .append("\n");
+                        }
+
+                        String input = JOptionPane.showInputDialog(
+                                dashboard,
+                                "Enter the number of the bug to update:\n\n"
+                                        + bugList.toString());
+
+                        if (input == null)
+                            return;
+
+                        int bugNumber;
+
+                        try {
+                            bugNumber = Integer.parseInt(input.trim());
+                        } catch (NumberFormatException ex) {
+                            JOptionPane.showMessageDialog(dashboard, "Invalid bug number!");
+                            return;
+                        }
+
+                        if (bugNumber < 1 || bugNumber > bugs.size()) {
+                            JOptionPane.showMessageDialog(dashboard, "Bug not found!");
+                            return;
+                        }
+
+                        int index = bugNumber - 1;
+                        String oldBug = bugs.get(index);
+
+                        if (!oldBug.contains(" | Status: ")) {
+                            JOptionPane.showMessageDialog(
+                                    dashboard, "This bug has an invalid format.");
+                            return;
+                        }
+
+                        String[] statuses = { "OPEN", "IN_PROGRESS", "FIXED" };
+
+                        String newStatus = (String) JOptionPane.showInputDialog(
+                                dashboard,
+                                "Choose the new status:",
+                                "Update Bug Status",
+                                JOptionPane.QUESTION_MESSAGE,
+                                null,
+                                statuses,
+                                statuses[0]);
+
+                        if (newStatus == null)
+                            return;
+
+                        String updatedBug = oldBug.replaceFirst(
+                                " \\| Status: [^|]*$",
+                                " | Status: " + newStatus);
+
+                        bugs.set(index, updatedBug);
+
+                        java.nio.file.Files.write(path, bugs);
+
+                        JOptionPane.showMessageDialog(
+                                dashboard,
+                                "Bug status updated successfully!\nNew status: " + newStatus);
+
+                    } catch (java.io.IOException ex) {
+                        JOptionPane.showMessageDialog(
+                                dashboard,
+                                "Error updating bug: " + ex.getMessage());
+                    }
+                });
+
+                JButton searchButton = new JButton("Search Bugs");
+
+                searchButton.addActionListener(event -> {
+
+                    String keyword = JOptionPane.showInputDialog(
+                            dashboard,
+                            "Enter bug title or search keyword:");
+
+                    if (keyword == null || keyword.trim().isEmpty()) {
+                        return;
+                    }
+
+                    String filePath = new java.io.File("src").isDirectory()
+                            ? "src/bugs.txt"
+                            : "bugs.txt";
+
+                    String[] columns = {
+                            "Title", "Description", "Priority", "Status"
+                    };
+
+                    DefaultTableModel model = new DefaultTableModel(columns, 0);
+
+                    try (java.util.Scanner scanner = new java.util.Scanner(new java.io.File(filePath))) {
+
+                        while (scanner.hasNextLine()) {
+
+                            String line = scanner.nextLine();
+
+                            if (line.toLowerCase().contains(
+                                    keyword.trim().toLowerCase())) {
+
+                                String[] parts = line.split(" \\| ", -1);
+
+                                if (parts.length == 4) {
+
+                                    String title = parts[0].replaceFirst("^Title: ", "");
+
+                                    String description = parts[1].replaceFirst("^Description: ", "");
+
+                                    String priority = parts[2].replaceFirst("^Priority: ", "");
+
+                                    String status = parts[3].replaceFirst("^Status: ", "");
+
+                                    model.addRow(new Object[] {
+                                            title, description, priority, status
+                                    });
+                                }
+                            }
+                        }
+
+                    } catch (java.io.FileNotFoundException ex) {
+                        JOptionPane.showMessageDialog(
+                                dashboard, "No saved bugs found!");
+                        return;
+                    }
+
+                    if (model.getRowCount() == 0) {
+                        JOptionPane.showMessageDialog(
+                                dashboard, "No matching bugs found!");
+                        return;
+                    }
+
+                    JTable table = new JTable(model);
+
+                    JScrollPane scrollPane = new JScrollPane(table);
+                    scrollPane.setPreferredSize(
+                            new java.awt.Dimension(750, 300));
+
+                    JOptionPane.showMessageDialog(
+                            dashboard,
+                            scrollPane,
+                            "Search Results",
+                            JOptionPane.PLAIN_MESSAGE);
+                });
                 dashboardPanel.add(dashboardLabel);
+                dashboardPanel.add(searchButton);
                 dashboardPanel.add(reportButton);
                 dashboardPanel.add(viewButton);
+                dashboardPanel.add(updateButton);
+                dashboardPanel.add(searchButton);
                 dashboard.add(dashboardPanel);
                 dashboard.setSize(600, 400);
                 dashboard.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
