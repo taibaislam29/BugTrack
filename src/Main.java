@@ -1,68 +1,111 @@
-import java.util.Scanner;
-import java.util.ArrayList;
-import java.io.IOException;
-import java.io.FileWriter;
 import java.io.File;
+import java.util.List;
+import java.util.Collections;
+
 public class Main {
-   static ArrayList<String> bugs = new ArrayList<>();
-   static File bugFile = new File("bugs.txt");
 
-   public static void loadBugs() {
-      bugs.clear();
-       try (Scanner fileReader = new Scanner(bugFile)){
-         
-         while (fileReader.hasNextLine()){
-            bugs.add(fileReader.nextLine());
-         }
-       } 
-       catch (java.io.FileNotFoundException e){
-         System.out.println("No previous bugs found.");
-       }
-   }
+    private static final FileBugRepository repository =
+            new FileBugRepository(new File("bugs.txt"));
 
-   public static void addBug(String title, String description, String priority){
-      String bug = "Title: " + title + "| Description: " + description + "| Priority: " + priority + "| Status: OPEN";
-      
-      bugs.add(bug);
-      saveBugs();
-   }
+    public static void main(String[] args) {
 
-   public static void saveBugs(){
-      try (FileWriter writer = new FileWriter(bugFile, false)){
-         for(String bug : bugs){
-            writer.write(bug + System.lineSeparator());
-         }
-      }
-      catch(IOException e){
-         System.out.println("Error Saving Bugs: " + e.getMessage());
-      }
-   }
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            SwingTest.main(args);
+        });
+    }
 
-   public static ArrayList<String> getBugs(){
-      return bugs;
-   }
+    public static void loadBugs() {
+        repository.loadBugs();
+    }
 
-   public static String searchBug(int bugID){
-      if (bugID >= 1 && bugID <= bugs.size()){
-         return bugs.get(bugID -1);
-      }
-      return null;
-   }
+    public static void addBug(String title,
+                              String description,
+                              String priority) {
 
-   public static boolean updateBugStatus(int bugID, String newStatus) {
-      if(bugID >= 1 && bugID <= bugs.size()) {
-         String bug = bugs.get(bugID - 1);
+        addBug(title, description, priority, "SOFTWARE");
+    }
 
-         if(bug.contains("Status: OPEN")){
-            bug = bug.replace("Status: OPEN", "Status: " + newStatus);
-         }
-         else if(bug.contains("Status: FIXED")){
-            bug = bug.replace("Status: FIXED", "Status: " + newStatus);
-         }
-         bugs.set(bugID - 1, bug);
-         saveBugs();
-         return true;
-      }
-      return false;
-   }
+    public static void addBug(String title,
+                              String description,
+                              String priority,
+                              String type) {
+
+        int id = repository.getNextId();
+
+        Priority bugPriority = Priority.valueOf(
+                priority.trim().toUpperCase()
+        );
+
+        Bug bug;
+
+        if (type.equalsIgnoreCase("UI")) {
+
+            bug = new UIBug(
+                    id, title, description,
+                    bugPriority, Status.OPEN
+            );
+
+        } else {
+
+            bug = new SoftwareBug(
+                    id, title, description,
+                    bugPriority, Status.OPEN
+            );
+        }
+
+        repository.addBug(bug);
+    }
+
+    public static List<Bug> getBugs() {
+        return repository.getBugs();
+    }
+
+    public static Bug searchBug(int bugID) {
+        return repository.searchBug(bugID);
+    }
+
+    public static boolean updateBugStatus(
+            int bugID, String newStatus) {
+
+        try {
+            Status status = Status.valueOf(
+                    newStatus.trim().toUpperCase()
+            );
+
+            return repository.updateBugStatus(bugID, status);
+
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    public static List<Bug> searchBugs(String keyword) {
+        return repository.searchBugs(keyword);
+    }
+
+    public static List<Bug> filterByPriority(String priority) {
+
+        try {
+            return repository.filterByPriority(
+                    Priority.valueOf(priority.toUpperCase())
+            );
+        } catch (IllegalArgumentException e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public static List<Bug> filterByStatus(String status) {
+
+        try {
+            return repository.filterByStatus(
+                    Status.valueOf(status.toUpperCase())
+            );
+        } catch (IllegalArgumentException e) {
+            return Collections.emptyList();
+        }
+    }
+
+    public static void saveBugs() {
+        repository.saveBugs();
+    }
 }
