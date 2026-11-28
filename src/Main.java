@@ -1,26 +1,28 @@
-import java.io.File;
+import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Collections;
+import javax.swing.SwingUtilities;
 
 public class Main {
 
     private static final FileBugRepository repository =
-            new FileBugRepository(new File("bugs.txt"));
+            new FileBugRepository(Paths.get("bugs.txt"));
 
     public static void main(String[] args) {
 
-        javax.swing.SwingUtilities.invokeLater(() -> {
+        SwingUtilities.invokeLater(() -> {
             SwingTest.main(args);
         });
     }
 
-    public static void loadBugs() {
+    public static void loadBugs() throws IOException {
         repository.loadBugs();
     }
 
     public static void addBug(String title,
                               String description,
-                              String priority) {
+                              String priority) throws IOException {
 
         addBug(title, description, priority, "SOFTWARE");
     }
@@ -28,9 +30,9 @@ public class Main {
     public static void addBug(String title,
                               String description,
                               String priority,
-                              String type) {
+                              String type) throws IOException {
 
-        int id = repository.getNextId();
+        int id = repository.generateNextId();
 
         Priority bugPriority = Priority.valueOf(
                 priority.trim().toUpperCase()
@@ -65,9 +67,10 @@ public class Main {
     }
 
     public static boolean updateBugStatus(
-            int bugID, String newStatus) {
+            int bugID, String newStatus) throws IOException {
 
         try {
+
             Status status = Status.valueOf(
                     newStatus.trim().toUpperCase()
             );
@@ -80,16 +83,20 @@ public class Main {
     }
 
     public static List<Bug> searchBugs(String keyword) {
-        return repository.searchBugs(keyword);
+
+        return repository.searchByKeyword(keyword);
     }
 
     public static List<Bug> filterByPriority(String priority) {
 
         try {
+
             return repository.filterByPriority(
-                    Priority.valueOf(priority.toUpperCase())
+                    Priority.valueOf(priority.trim().toUpperCase())
             );
+
         } catch (IllegalArgumentException e) {
+
             return Collections.emptyList();
         }
     }
@@ -97,15 +104,18 @@ public class Main {
     public static List<Bug> filterByStatus(String status) {
 
         try {
+
             return repository.filterByStatus(
-                    Status.valueOf(status.toUpperCase())
+                    Status.valueOf(status.trim().toUpperCase())
             );
+
         } catch (IllegalArgumentException e) {
+
             return Collections.emptyList();
         }
     }
 
-    public static void saveBugs() {
+    public static void saveBugs() throws IOException {
         repository.saveBugs();
     }
 }
